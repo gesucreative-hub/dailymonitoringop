@@ -3,10 +3,10 @@ import { createWriteBackPreview } from "@/lib/writeback/preview";
 import type { ReviewStatus } from "@/lib/domain/types";
 
 export async function POST(request: Request) {
-  let body: any;
+  let body: unknown;
   try {
     body = await request.json();
-  } catch (err) {
+  } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
   }
 
@@ -14,7 +14,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid request body" }, { status: 400 });
   }
 
-  const { tabTitle, rowNumber, movementId, status, flag, note, reviewedBy } = body;
+  const parsedBody = body as Record<string, unknown>;
+  const { tabTitle, rowNumber, movementId, status, flag, note, reviewedBy } = parsedBody;
 
   if (!tabTitle || typeof tabTitle !== "string") {
     return NextResponse.json({ ok: false, error: "Missing or invalid tabTitle" }, { status: 400 });
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
   }
 
   const validStatuses: ReviewStatus[] = ["NEW", "CHECKED", "WATCH", "ISSUE", "DONE"];
-  if (!validStatuses.includes(status)) {
+  if (typeof status !== "string" || !validStatuses.includes(status as ReviewStatus)) {
     return NextResponse.json({ ok: false, error: "Missing or invalid status value" }, { status: 400 });
   }
 
