@@ -667,7 +667,7 @@ git commit -m "feat: add advisory risk summaries"
 - Create: `src/lib/data/localRepository.ts`
 - Test: `src/lib/audit/events.test.ts`
 
-- [ ] **Step 1: Write failing audit test**
+- [x] **Step 1: Write failing audit test**
 
 `src/lib/audit/events.test.ts`:
 
@@ -693,7 +693,7 @@ npm test -- src/lib/audit/events.test.ts
 
 Expected: FAIL because audit module is missing.
 
-- [ ] **Step 2: Implement audit and repository files**
+- [x] **Step 2: Implement audit and repository files**
 
 `src/lib/audit/events.ts`:
 
@@ -772,7 +772,7 @@ export const localRepository = {
 };
 ```
 
-- [ ] **Step 3: Run audit test and typecheck**
+- [x] **Step 3: Run audit test and typecheck**
 
 Run:
 
@@ -783,7 +783,7 @@ npm run typecheck
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit local repository**
+- [x] **Step 4: Commit local repository**
 
 ```bash
 git add src/lib/audit src/lib/data
