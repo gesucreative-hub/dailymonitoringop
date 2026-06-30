@@ -1,4 +1,9 @@
-import type { MovementCoreFields, RawSheetRow, TourMovement, TrustState } from "@/lib/domain/types";
+import type {
+  MovementCoreFields,
+  RawSheetRow,
+  TourMovement,
+  TrustState,
+} from "@/lib/domain/types";
 import { createRowHash, createSourceRowKey } from "@/lib/rowIdentity/hash";
 import { buildHeaderMap } from "./headerAliases";
 
@@ -42,55 +47,66 @@ type NormalizeRowsResult = {
 export function normalizeRows(input: NormalizeRowsInput): NormalizeRowsResult {
   const [headers, ...dataRows] = input.rows;
   if (!headers) {
-    return { movements: [], warnings: ["Missing header row"], trustState: "parser_failed" };
+    return {
+      movements: [],
+      warnings: ["Missing header row"],
+      trustState: "parser_failed",
+    };
   }
 
   const headerResult = buildHeaderMap(headers);
   const now = new Date().toISOString();
-  const movements = dataRows
-    .filter((row) => row.some(Boolean))
-    .map((row, index) => {
-      const core = Object.fromEntries(
-        fields.map((field) => {
-          const headerIndex = headerResult.map[field];
-          return [field, headerIndex === undefined ? "" : row[headerIndex] ?? ""];
-        }),
-      ) as MovementCoreFields;
+  const movements = dataRows.flatMap((row, dataRowIndex) => {
+    if (row.every((cell) => cell.trim() === "")) return [];
 
-      const numericPax = Number(core.pax || Number(core.adult || 0) + Number(core.child || 0));
-      const sourceRowKey = createSourceRowKey({
-        sourceTabTitle: input.sourceTabTitle,
-        fileId: core.fileId,
-        guestName: core.guestName,
-        program: core.program,
-        pickupTime: core.pickupTime,
-      });
-      const rowHash = createRowHash(core);
+    const core = Object.fromEntries(
+      fields.map((field) => {
+        const headerIndex = headerResult.map[field];
+        return [
+          field,
+          headerIndex === undefined ? "" : (row[headerIndex] ?? ""),
+        ];
+      }),
+    ) as MovementCoreFields;
 
-      return {
+    const numericPax = Number(
+      core.pax || Number(core.adult || 0) + Number(core.child || 0),
+    );
+    const sourceRowKey = createSourceRowKey({
+      sourceTabTitle: input.sourceTabTitle,
+      fileId: core.fileId,
+      guestName: core.guestName,
+      program: core.program,
+      pickupTime: core.pickupTime,
+    });
+    const rowHash = createRowHash(core);
+    const previousHash = input.previousHashes.get(sourceRowKey);
+
+    return [
+      {
         ...core,
         id: sourceRowKey,
         sourceSpreadsheetId: input.sourceSpreadsheetId,
         sourceTabId: input.sourceTabId,
         sourceTabTitle: input.sourceTabTitle,
-        sourceRowIndex: index + 1,
+        sourceRowIndex: dataRowIndex + 2,
         sourceRowKey,
         rowHash,
         changedSinceLastSync:
-          input.previousHashes.get(sourceRowKey) !== undefined &&
-          input.previousHashes.get(sourceRowKey) !== rowHash,
+          previousHash !== undefined && previousHash !== rowHash,
         normalizedOpsDate: input.normalizedOpsDate,
         numericPax: Number.isFinite(numericPax) ? numericPax : null,
         parserConfidence: headerResult.confidence,
         parserWarnings: headerResult.warnings,
         createdAt: now,
         updatedAt: now,
-      };
-    });
+      },
+    ];
+  });
 
   return {
     movements,
     warnings: headerResult.warnings,
-    trustState: headerResult.confidence >= 0.8 ? "synced" : "parser_warning",
+    trustState: headerResult.warnings.length > 0 ? "parser_warning" : "synced",
   };
 }
