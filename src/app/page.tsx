@@ -1,3 +1,2 @@
-export default function HomePage() {
-  return <main className="min-h-dvh bg-parchment text-espresso">Tour Ops Control Layer</main>;
-}
+import { AppShell } from "@/features/app/AppShell";
+export default function HomePage() { return <AppShell />; }
