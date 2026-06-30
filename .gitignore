@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+*.tsbuildinfo
+*.log
+
+.env
+.env*.local
+
+.superpowers/
