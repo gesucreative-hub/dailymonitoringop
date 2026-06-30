@@ -938,7 +938,7 @@ git commit -m "feat: add editorial briefing shell"
 - Modify: `src/features/app/AppShell.tsx`
 - Test: `src/features/briefing/BriefingWorkspace.test.tsx`
 
-- [ ] **Step 1: Write failing briefing render test**
+- [x] **Step 1: Write failing briefing render test**
 
 `src/features/briefing/BriefingWorkspace.test.tsx`:
 
@@ -969,7 +969,7 @@ npm test -- src/features/briefing/BriefingWorkspace.test.tsx
 
 Expected: FAIL because workspace is missing.
 
-- [ ] **Step 2: Implement workspace components**
+- [x] **Step 2: Implement workspace components**
 
 `src/features/briefing/BriefingWorkspace.tsx`:
 
@@ -1039,7 +1039,7 @@ const risks = detectRisks(movements);
 
 Render matching workspace for each nav item.
 
-- [ ] **Step 3: Run workspace tests and typecheck**
+- [x] **Step 3: Run workspace tests and typecheck**
 
 Run:
 
@@ -1050,7 +1050,7 @@ npm run typecheck
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit workspaces**
+- [x] **Step 4: Commit workspaces**
 
 ```bash
 git add src/features src/components src/app src/lib
