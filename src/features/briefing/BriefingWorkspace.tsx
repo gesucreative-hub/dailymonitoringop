@@ -126,7 +126,7 @@ export function BriefingWorkspace({
       {/* Right Column: High Severity Risks (Attention panel) */}
       <div className="space-y-8">
         <Card className="h-full border-rust/20 bg-rust/[0.02]">
-          <Badge tone="rust">Today's attention</Badge>
+          <Badge tone="rust">Today&apos;s attention</Badge>
           <h3 className="mt-5 text-2xl font-bold tracking-tight text-espresso">Critical Advisories</h3>
           <p className="mt-1 text-sm text-espresso/60">
             High priority actions requiring dispatcher attention.

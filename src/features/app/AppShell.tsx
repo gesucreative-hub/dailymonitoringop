@@ -3,8 +3,6 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { NAV_ITEMS, type NavItem } from "./navigation";
 
 import { SAMPLE_RAW_ROWS } from "@/lib/fixtures/sampleRows";
@@ -19,17 +17,21 @@ import { MovementDetailDrawer } from "@/features/movements/MovementDetailDrawer"
 import { TimelineWorkspace } from "@/features/timeline/TimelineWorkspace";
 import { RisksWorkspace } from "@/features/risks/RisksWorkspace";
 import { PeopleTransportWorkspace } from "@/features/people-transport/PeopleTransportWorkspace";
+import { SyncLogWorkspace } from "@/features/sync/SyncLogWorkspace";
+import { SettingsWorkspace } from "@/features/settings/SettingsWorkspace";
+import { SourceSetup } from "@/features/sync/SourceSetup";
 
 export function AppShell() {
   const [active, setActive] = useState<NavItem>("Briefing");
   const [selectedMovement, setSelectedMovement] = useState<TourMovement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState("15:00");
+  const [sourceId, setSourceId] = useState<string | null>("source-1");
 
   // Generate normalized mock movements and risks
-  const { movements, warnings, trustState } = normalizeRows({
-    rows: SAMPLE_RAW_ROWS,
-    sourceSpreadsheetId: "source-1",
+  const { movements, trustState } = normalizeRows({
+    rows: sourceId ? SAMPLE_RAW_ROWS : [],
+    sourceSpreadsheetId: sourceId || "",
     sourceTabId: "tab-1",
     sourceTabTitle: "30 Jun",
     normalizedOpsDate: "2026-06-30",
@@ -43,6 +45,9 @@ export function AppShell() {
     setLastSyncAt(
       new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     );
+    if (!sourceId) {
+      setSourceId("source-1");
+    }
   };
 
   const handleMovementSelect = (movement: TourMovement) => {
@@ -52,6 +57,10 @@ export function AppShell() {
 
   // Render workspace based on active tab
   const renderWorkspace = () => {
+    if (!sourceId && active !== "Settings" && active !== "Sync Log") {
+      return <SourceSetup onConnect={() => setSourceId("source-1")} />;
+    }
+
     switch (active) {
       case "Briefing":
         return (
@@ -76,53 +85,9 @@ export function AppShell() {
       case "People & Transport":
         return <PeopleTransportWorkspace movements={movements} />;
       case "Sync Log":
-        return (
-          <div className="mt-8">
-            <Card>
-              <h3 className="text-2xl font-bold tracking-tight text-espresso">
-                Synchronization Log
-              </h3>
-              <p className="mt-2 text-sm text-espresso/60 font-medium">
-                Audited runs of Google Sheets syncing and cache resolution.
-              </p>
-              <div className="mt-6 rounded-2xl bg-espresso/[0.02] border border-espresso/5 p-6 text-center">
-                <span className="text-sm font-medium text-espresso/45">
-                  No historical sync logs stored locally.
-                </span>
-              </div>
-            </Card>
-          </div>
-        );
+        return <SyncLogWorkspace />;
       case "Settings":
-        return (
-          <div className="mt-8">
-            <Card>
-              <h3 className="text-2xl font-bold tracking-tight text-espresso">
-                Control Layer Settings
-              </h3>
-              <p className="mt-2 text-sm text-espresso/60 font-medium">
-                Configure parser thresholds, tab alias bindings, and connection
-                endpoints.
-              </p>
-              <div className="mt-6 space-y-4 max-w-md">
-                <div className="flex items-center justify-between border-b border-espresso/10 pb-3">
-                  <span className="text-sm font-bold text-espresso">
-                    Local Cache Mode
-                  </span>
-                  <Badge tone="sage">Enabled</Badge>
-                </div>
-                <div className="flex items-center justify-between border-b border-espresso/10 pb-3">
-                  <span className="text-sm font-bold text-espresso">
-                    Google Sheets Endpoint
-                  </span>
-                  <span className="font-mono text-xs text-espresso/60">
-                    Not Connected
-                  </span>
-                </div>
-              </div>
-            </Card>
-          </div>
-        );
+        return <SettingsWorkspace />;
       default:
         return null;
     }
