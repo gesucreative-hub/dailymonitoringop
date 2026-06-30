@@ -4,8 +4,37 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
 export function SettingsWorkspace() {
-  const [cacheMode, setCacheMode] = useState(true);
-  const [writeBackEnabled, setWriteBackEnabled] = useState(false);
+  const [cacheMode, setCacheMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("setting_cache_mode");
+      return saved !== null ? saved === "true" : true;
+    }
+    return true;
+  });
+
+  const [writeBackEnabled, setWriteBackEnabled] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("setting_write_back_enabled");
+      return saved !== null ? saved === "true" : false;
+    }
+    return false;
+  });
+
+  const handleToggleCache = () => {
+    const newVal = !cacheMode;
+    setCacheMode(newVal);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("setting_cache_mode", String(newVal));
+    }
+  };
+
+  const handleToggleWriteBack = () => {
+    const newVal = !writeBackEnabled;
+    setWriteBackEnabled(newVal);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("setting_write_back_enabled", String(newVal));
+    }
+  };
 
   return (
     <div className="mt-8 space-y-6">
@@ -30,7 +59,7 @@ export function SettingsWorkspace() {
                 {cacheMode ? "Enabled" : "Disabled"}
               </Badge>
               <Button
-                onClick={() => setCacheMode(!cacheMode)}
+                onClick={handleToggleCache}
                 className="py-1.5 px-3 text-xs"
               >
                 Toggle
@@ -50,7 +79,7 @@ export function SettingsWorkspace() {
                 {writeBackEnabled ? "Enabled" : "Disabled"}
               </Badge>
               <Button
-                onClick={() => setWriteBackEnabled(!writeBackEnabled)}
+                onClick={handleToggleWriteBack}
                 className="py-1.5 px-3 text-xs"
               >
                 Toggle

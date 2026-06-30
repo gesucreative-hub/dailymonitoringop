@@ -1,25 +1,32 @@
 import React from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import type { SyncRun } from "@/lib/domain/types";
 
 export function SyncLogWorkspace() {
-  const mockLogs = [
+  const mockLogs: SyncRun[] = [
     {
       id: "sync-1",
+      sourceSpreadsheetId: "source-1",
       startedAt: "2026-06-30 15:00:00",
       completedAt: "2026-06-30 15:00:02",
-      status: "synced" as const,
-      rows: 24,
-      changes: 0,
+      trustState: "synced",
+      processedTabs: 1,
+      failedTabs: 0,
+      rawRows: 24,
+      normalizedRows: 24,
       message: "Sync completed with google sheets tab '30 Jun'",
     },
     {
       id: "sync-2",
+      sourceSpreadsheetId: "source-1",
       startedAt: "2026-06-30 14:00:00",
       completedAt: "2026-06-30 14:00:03",
-      status: "synced" as const,
-      rows: 24,
-      changes: 2,
+      trustState: "synced",
+      processedTabs: 1,
+      failedTabs: 0,
+      rawRows: 24,
+      normalizedRows: 24,
       message: "Sync completed. Loaded fresh local cache.",
     },
   ];
@@ -59,20 +66,20 @@ export function SyncLogWorkspace() {
                     </div>
                   </td>
                   <td className="py-4 px-4">
-                    <Badge tone={log.status === "synced" ? "sage" : "amber"}>
-                      {log.status}
+                    <Badge tone={log.trustState === "synced" ? "sage" : "amber"}>
+                      {log.trustState}
                     </Badge>
                   </td>
                   <td className="py-4 px-4 text-sm text-espresso/70 font-medium">
                     <div>{log.message}</div>
-                    {log.changes > 0 && (
-                      <span className="inline-block mt-1 text-[10px] text-[#6f4c16] bg-amber/10 px-2 py-0.5 rounded-full font-bold">
-                        {log.changes} rows updated
+                    {log.failedTabs > 0 && (
+                      <span className="inline-block mt-1 text-[10px] text-[#7c2f1d] bg-rust/10 px-2 py-0.5 rounded-full font-bold">
+                        {log.failedTabs} tabs failed
                       </span>
                     )}
                   </td>
                   <td className="py-4 pl-4 text-right font-mono text-sm font-semibold text-espresso/60">
-                    {log.rows}
+                    {log.normalizedRows}
                   </td>
                 </tr>
               ))}
