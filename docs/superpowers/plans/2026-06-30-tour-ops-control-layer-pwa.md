@@ -1070,7 +1070,7 @@ git commit -m "feat: add briefing workspaces"
 - Test: `src/lib/writeback/preview.test.ts`
 - Test: `src/lib/writeback/conditionalFormatting.test.ts`
 
-- [ ] **Step 1: Write failing write-back tests**
+- [x] **Step 1: Write failing write-back tests**
 
 `src/lib/writeback/preview.test.ts`:
 
@@ -1109,7 +1109,7 @@ npm test -- src/lib/writeback/preview.test.ts src/lib/writeback/conditionalForma
 
 Expected: FAIL because modules are missing.
 
-- [ ] **Step 2: Implement write-back logic and settings screens**
+- [x] **Step 2: Implement write-back logic and settings screens**
 
 `src/lib/writeback/preview.ts`:
 
@@ -1164,11 +1164,11 @@ import { Card } from "@/components/ui/Card";
 export function SourceSetup() { return <Card><h2 className="text-4xl font-semibold tracking-[-0.05em]">Connect a source</h2><p className="mt-4 text-espresso/65">Start with local mock data, then connect Google Sheets API or Apps Script bridge.</p><Button className="mt-6">Use mock data</Button></Card>; }
 ```
 
-- [ ] **Step 3: Wire Sync Log and Settings into AppShell**
+- [x] **Step 3: Wire Sync Log and Settings into AppShell**
 
 In `AppShell.tsx`, import and render `SyncLogWorkspace` and `SettingsWorkspace` for matching tabs. Keep `SourceSetup` available for the empty-source state used in the next iteration.
 
-- [ ] **Step 4: Run tests and typecheck**
+- [x] **Step 4: Run tests and typecheck**
 
 Run:
 
@@ -1179,7 +1179,7 @@ npm run typecheck
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit write-back preview and settings**
+- [x] **Step 5: Commit write-back preview and settings**
 
 ```bash
 git add src/lib/writeback src/features/sync src/features/settings src/features/app
