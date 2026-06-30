@@ -20,5 +20,11 @@ describe("BriefingWorkspace", () => {
     render(<BriefingWorkspace movements={movements} risks={detectRisks(movements)} />);
     expect(screen.getByText("Readiness Summary")).toBeInTheDocument();
     expect(screen.getByText("3 movements")).toBeInTheDocument();
+    expect(screen.getByText("Today's attention")).toBeInTheDocument();
+    expect(screen.getByText("Critical Advisories")).toBeInTheDocument();
+    
+    // Assert on active risks and logistic gaps counts rendering
+    expect(screen.getByText("active risks")).toBeInTheDocument();
+    expect(screen.getByText("logistics gaps")).toBeInTheDocument();
   });
 });
