@@ -17,7 +17,7 @@ const movements = normalizeRows({
 
 describe("BriefingWorkspace", () => {
   it("shows readiness summary and attention count", () => {
-    render(<BriefingWorkspace movements={movements} risks={detectRisks(movements)} />);
+    render(<BriefingWorkspace movements={movements} risks={detectRisks(movements)} lastSyncAt="15:00" />);
     expect(screen.getByText("Readiness Summary")).toBeInTheDocument();
     expect(screen.getByText("3 movements")).toBeInTheDocument();
     expect(screen.getByText("Today's attention")).toBeInTheDocument();

@@ -7,14 +7,16 @@ import { buildBriefingSummary } from "./selectors";
 export function BriefingWorkspace({
   movements,
   risks,
+  lastSyncAt,
 }: {
   movements: TourMovement[];
   risks: MovementRiskFlag[];
+  lastSyncAt: string;
 }) {
   const summary = buildBriefingSummary({
     movements,
     risks,
-    lastSyncAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    lastSyncAt,
   });
 
   return (

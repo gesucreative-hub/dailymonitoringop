@@ -24,9 +24,10 @@ export function AppShell() {
   const [active, setActive] = useState<NavItem>("Briefing");
   const [selectedMovement, setSelectedMovement] = useState<TourMovement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lastSyncAt, setLastSyncAt] = useState("15:00");
 
   // Generate normalized mock movements and risks
-  const { movements } = normalizeRows({
+  const { movements, warnings, trustState } = normalizeRows({
     rows: SAMPLE_RAW_ROWS,
     sourceSpreadsheetId: "source-1",
     sourceTabId: "tab-1",
@@ -39,6 +40,9 @@ export function AppShell() {
 
   const handleSync = () => {
     console.log("Sync mock data triggered");
+    setLastSyncAt(
+      new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    );
   };
 
   const handleMovementSelect = (movement: TourMovement) => {
@@ -50,7 +54,13 @@ export function AppShell() {
   const renderWorkspace = () => {
     switch (active) {
       case "Briefing":
-        return <BriefingWorkspace movements={movements} risks={risks} />;
+        return (
+          <BriefingWorkspace
+            movements={movements}
+            risks={risks}
+            lastSyncAt={lastSyncAt}
+          />
+        );
       case "Movements":
         return (
           <MovementsWorkspace
@@ -69,12 +79,16 @@ export function AppShell() {
         return (
           <div className="mt-8">
             <Card>
-              <h3 className="text-2xl font-bold tracking-tight text-espresso">Synchronization Log</h3>
+              <h3 className="text-2xl font-bold tracking-tight text-espresso">
+                Synchronization Log
+              </h3>
               <p className="mt-2 text-sm text-espresso/60 font-medium">
                 Audited runs of Google Sheets syncing and cache resolution.
               </p>
               <div className="mt-6 rounded-2xl bg-espresso/[0.02] border border-espresso/5 p-6 text-center">
-                <span className="text-sm font-medium text-espresso/45">No historical sync logs stored locally.</span>
+                <span className="text-sm font-medium text-espresso/45">
+                  No historical sync logs stored locally.
+                </span>
               </div>
             </Card>
           </div>
@@ -83,18 +97,27 @@ export function AppShell() {
         return (
           <div className="mt-8">
             <Card>
-              <h3 className="text-2xl font-bold tracking-tight text-espresso">Control Layer Settings</h3>
+              <h3 className="text-2xl font-bold tracking-tight text-espresso">
+                Control Layer Settings
+              </h3>
               <p className="mt-2 text-sm text-espresso/60 font-medium">
-                Configure parser thresholds, tab alias bindings, and connection endpoints.
+                Configure parser thresholds, tab alias bindings, and connection
+                endpoints.
               </p>
               <div className="mt-6 space-y-4 max-w-md">
                 <div className="flex items-center justify-between border-b border-espresso/10 pb-3">
-                  <span className="text-sm font-bold text-espresso">Local Cache Mode</span>
+                  <span className="text-sm font-bold text-espresso">
+                    Local Cache Mode
+                  </span>
                   <Badge tone="sage">Enabled</Badge>
                 </div>
                 <div className="flex items-center justify-between border-b border-espresso/10 pb-3">
-                  <span className="text-sm font-bold text-espresso">Google Sheets Endpoint</span>
-                  <span className="font-mono text-xs text-espresso/60">Not Connected</span>
+                  <span className="text-sm font-bold text-espresso">
+                    Google Sheets Endpoint
+                  </span>
+                  <span className="font-mono text-xs text-espresso/60">
+                    Not Connected
+                  </span>
                 </div>
               </div>
             </Card>
@@ -109,7 +132,9 @@ export function AppShell() {
     <main className="min-h-dvh overflow-x-hidden bg-parchment px-6 py-8 text-espresso md:px-10">
       <div className="mx-auto max-w-7xl">
         <nav className="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-full bg-white/45 p-2 shadow-briefing ring-1 ring-espresso/10">
-          <div className="rounded-full bg-espresso px-5 py-3 text-sm font-semibold text-parchment">Tour Ops Control</div>
+          <div className="rounded-full bg-espresso px-5 py-3 text-sm font-semibold text-parchment">
+            Tour Ops Control
+          </div>
           <Tabs
             tabs={NAV_ITEMS}
             activeTab={active}
@@ -117,11 +142,24 @@ export function AppShell() {
           />
           <Button onClick={handleSync}>Sync mock data</Button>
         </nav>
-        <section aria-label={active} className="transition duration-500 ease-mass">
-          <h1 className="max-w-5xl text-6xl font-semibold tracking-[-0.06em] md:text-8xl">{active}</h1>
+        <section
+          aria-label={active}
+          className="transition duration-500 ease-mass"
+        >
+          <h1 className="max-w-5xl text-6xl font-semibold tracking-[-0.06em] md:text-8xl">
+            {active}
+          </h1>
           <p className="mt-4 max-w-2xl text-lg text-espresso/65">
-            Daily tour operations briefing cockpit for risk review, timeline awareness, and controlled sheet status.
+            Daily tour operations briefing cockpit for risk review, timeline
+            awareness, and controlled sheet status.
           </p>
+          {trustState !== "synced" && (
+            <div className="mt-6 rounded-2xl bg-amber/10 border border-amber/20 p-4 text-sm text-[#6f4c16] font-medium">
+              <strong>Source Warning:</strong> Parsing status is{" "}
+              <span className="font-semibold">{trustState}</span>. Header
+              matching quality may be degraded.
+            </div>
+          )}
           {renderWorkspace()}
         </section>
       </div>
