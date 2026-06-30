@@ -1,4 +1,5 @@
 import type { MovementRiskFlag, TourMovement } from "@/lib/domain/types";
+import { parseTimeToMinutes } from "@/lib/time/parseTime";
 
 const importantWords = [
   "vip",
@@ -68,10 +69,12 @@ export function detectRisks(movements: TourMovement[]): MovementRiskFlag[] {
         "medium",
       );
     }
+    const standbyMinutes = parseTimeToMinutes(movement.standbyTime);
+    const pickupMinutes = parseTimeToMinutes(movement.pickupTime);
     if (
-      movement.standbyTime &&
-      movement.pickupTime &&
-      movement.standbyTime > movement.pickupTime
+      standbyMinutes !== null &&
+      pickupMinutes !== null &&
+      standbyMinutes > pickupMinutes
     ) {
       add(
         "TIME_ANOMALY",

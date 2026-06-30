@@ -30,4 +30,20 @@ describe("buildBriefingSummary", () => {
     ).toEqual(["09:15", "10:40", "15:00"]);
     expect(summary.lastSyncAt).toBe("2026-06-30T08:00:00.000Z");
   });
+
+  it("sorts next movements chronologically with non-padded hours", () => {
+    const summary = buildBriefingSummary({
+      movements: [
+        { ...movements[2], pickupTime: "15:00" },
+        { ...movements[0], pickupTime: "9:15" },
+        { ...movements[1], pickupTime: "10:00" },
+      ],
+      risks: [],
+      lastSyncAt: "2026-06-30T08:00:00.000Z",
+    });
+
+    expect(
+      summary.nextMovements.map((movement) => movement.pickupTime),
+    ).toEqual(["9:15", "10:00", "15:00"]);
+  });
 });
