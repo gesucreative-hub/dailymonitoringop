@@ -1284,7 +1284,7 @@ git commit -m "feat: add sheets integration boundaries"
 **Files:**
 - Modify only files needed to fix validation failures caused by earlier tasks.
 
-- [ ] **Step 1: Run full automated validation**
+- [x] **Step 1: Run full automated validation**
 
 Run:
 
@@ -1296,7 +1296,7 @@ npm run build
 
 Expected: all tests pass, typecheck passes, production build succeeds.
 
-- [ ] **Step 2: Run manual app check**
+- [x] **Step 2: Run manual app check**
 
 Run:
 
@@ -1317,7 +1317,7 @@ Open the local Next.js URL and verify:
 
 Stop the dev server after the check.
 
-- [ ] **Step 3: Commit final validation fixes**
+- [x] **Step 3: Commit final validation fixes**
 
 ```bash
 git status --short
