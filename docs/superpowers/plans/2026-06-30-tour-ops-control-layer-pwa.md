@@ -1196,7 +1196,7 @@ git commit -m "feat: add safe write-back preview"
 - Create: `src/app/api/sheets/write-preview/route.ts`
 - Test: `src/lib/sheets/googleSheetsClient.test.ts`
 
-- [ ] **Step 1: Write failing boundary test**
+- [x] **Step 1: Write failing boundary test**
 
 `src/lib/sheets/googleSheetsClient.test.ts`:
 
@@ -1219,7 +1219,7 @@ npm test -- src/lib/sheets/googleSheetsClient.test.ts
 
 Expected: FAIL because module is missing.
 
-- [ ] **Step 2: Implement disabled-safe Sheets boundary**
+- [x] **Step 2: Implement disabled-safe Sheets boundary**
 
 `src/lib/sheets/googleSheetsClient.ts`:
 
@@ -1259,7 +1259,7 @@ export async function POST(request: Request) {
 }
 ```
 
-- [ ] **Step 3: Run boundary tests**
+- [x] **Step 3: Run boundary tests**
 
 Run:
 
@@ -1270,7 +1270,7 @@ npm run typecheck
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit integration boundaries**
+- [x] **Step 4: Commit integration boundaries**
 
 ```bash
 git add src/lib/sheets src/app/api
