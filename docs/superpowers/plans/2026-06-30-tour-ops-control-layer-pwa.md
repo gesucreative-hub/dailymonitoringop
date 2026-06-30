@@ -805,7 +805,7 @@ git commit -m "feat: add local ops repository"
 - Modify: `src/app/page.tsx`
 - Test: `src/features/app/AppShell.test.tsx`
 
-- [ ] **Step 1: Write failing app shell test**
+- [x] **Step 1: Write failing app shell test**
 
 `src/features/app/AppShell.test.tsx`:
 
@@ -832,7 +832,7 @@ npm test -- src/features/app/AppShell.test.tsx
 
 Expected: FAIL because shell is missing.
 
-- [ ] **Step 2: Implement UI primitives and shell**
+- [x] **Step 2: Implement UI primitives and shell**
 
 Use these component interfaces:
 
@@ -906,7 +906,7 @@ import { AppShell } from "@/features/app/AppShell";
 export default function HomePage() { return <AppShell />; }
 ```
 
-- [ ] **Step 3: Run shell tests**
+- [x] **Step 3: Run shell tests**
 
 Run:
 
@@ -917,7 +917,7 @@ npm run typecheck
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit shell**
+- [x] **Step 4: Commit shell**
 
 ```bash
 git add src/components src/features/app src/app/page.tsx
