@@ -1,4 +1,3 @@
-import Dexie, { type Table } from "dexie";
 import type { AuditEvent } from "@/lib/audit/events";
 import type {
   LocalReviewState,
@@ -6,6 +5,7 @@ import type {
   SyncRun,
   TourMovement,
 } from "@/lib/domain/types";
+import Dexie, { type Table } from "dexie";
 
 export class TourOpsDatabase extends Dexie {
   movements!: Table<TourMovement, string>;
@@ -17,7 +17,7 @@ export class TourOpsDatabase extends Dexie {
   constructor() {
     super("tour_ops_control_layer");
     this.version(1).stores({
-      movements: "id, normalizedOpsDate, sourceTabId, changedSinceLastSync",
+      movements: "id, normalizedOpsDate, sourceTabId",
       risks: "id, movementId, ruleId, severity",
       reviews: "movementId, status, updatedAt",
       syncRuns: "id, sourceSpreadsheetId, startedAt, trustState",
@@ -26,4 +26,15 @@ export class TourOpsDatabase extends Dexie {
   }
 }
 
-export const db = new TourOpsDatabase();
+let db: TourOpsDatabase | undefined;
+
+export function getDb(): TourOpsDatabase {
+  if (typeof indexedDB === "undefined") {
+    throw new Error(
+      "Local IndexedDB repository is only available in the browser.",
+    );
+  }
+
+  db ??= new TourOpsDatabase();
+  return db;
+}
