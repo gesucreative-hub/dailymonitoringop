@@ -1,8 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { assertSheetsConfigured } from "./googleSheetsClient";
+import { checkSheetsConfigured } from "./googleSheetsClient";
 
-describe("assertSheetsConfigured", () => {
+describe("checkSheetsConfigured", () => {
   it("returns disabled state without credentials", () => {
-    expect(assertSheetsConfigured({ clientEmail: "", privateKey: "" })).toEqual({ configured: false, reason: "Google Sheets credentials are not configured." });
+    expect(checkSheetsConfigured({ clientEmail: "", privateKey: "" })).toEqual({
+      configured: false,
+      reason: "Google Sheets credentials are not configured.",
+    });
+  });
+
+  it("returns configured state with all credentials present", () => {
+    expect(checkSheetsConfigured({ clientEmail: "ops@company.com", privateKey: "pem-key-secret" })).toEqual({
+      configured: true,
+    });
+  });
+
+  it("returns disabled state when clientEmail is missing", () => {
+    expect(checkSheetsConfigured({ privateKey: "pem-key-secret" })).toEqual({
+      configured: false,
+      reason: "Google Sheets credentials are not configured.",
+    });
+  });
+
+  it("returns disabled state when privateKey is missing", () => {
+    expect(checkSheetsConfigured({ clientEmail: "ops@company.com" })).toEqual({
+      configured: false,
+      reason: "Google Sheets credentials are not configured.",
+    });
   });
 });

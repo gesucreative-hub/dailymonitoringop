@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { assertSheetsConfigured } from "@/lib/sheets/googleSheetsClient";
+import { checkSheetsConfigured } from "@/lib/sheets/googleSheetsClient";
 
 export async function POST() {
-  const state = assertSheetsConfigured({
+  const state = checkSheetsConfigured({
     clientEmail: process.env.GOOGLE_SHEETS_CLIENT_EMAIL,
     privateKey: process.env.GOOGLE_SHEETS_PRIVATE_KEY,
   });
