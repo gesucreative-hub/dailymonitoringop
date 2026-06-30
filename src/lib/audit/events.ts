@@ -20,7 +20,7 @@ export function createAuditEvent(
   payload: Record<string, unknown>,
 ): AuditEvent {
   return {
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    id: `audit-${crypto.randomUUID()}`,
     type,
     createdAt: new Date().toISOString(),
     payload,

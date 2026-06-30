@@ -17,7 +17,7 @@ export class TourOpsDatabase extends Dexie {
   constructor() {
     super("tour_ops_control_layer");
     this.version(1).stores({
-      movements: "id, normalizedOpsDate, sourceTabId",
+      movements: "id, normalizedOpsDate, sourceTabId, changedSinceLastSync",
       risks: "id, movementId, ruleId, severity",
       reviews: "movementId, status, updatedAt",
       syncRuns: "id, sourceSpreadsheetId, startedAt, trustState",

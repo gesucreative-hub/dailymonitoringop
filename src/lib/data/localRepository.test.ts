@@ -147,7 +147,6 @@ describe("localRepository", () => {
   });
 
   it("persists reviews, sync runs, and audit events", async () => {
-    const db = getDb();
     const review = createReview({ movementId: "movement-2", note: "Looks good" });
     const syncRun = createSyncRun({ id: "sync-2", normalizedRows: 3 });
     const auditEvent = createAuditEvent("review.updated", {
@@ -158,9 +157,19 @@ describe("localRepository", () => {
     await localRepository.saveSyncRun(syncRun);
     await localRepository.saveAuditEvent(auditEvent);
 
-    await expect(db.reviews.get("movement-2")).resolves.toEqual(review);
-    await expect(db.syncRuns.get("sync-2")).resolves.toEqual(syncRun);
-    await expect(db.auditEvents.get(auditEvent.id)).resolves.toEqual(auditEvent);
+    await expect(localRepository.getReviews()).resolves.toContainEqual(review);
+    await expect(localRepository.getSyncRuns()).resolves.toContainEqual(syncRun);
+    await expect(localRepository.getAuditEvents()).resolves.toContainEqual(auditEvent);
+  });
+
+  it("cleans up orphaned reviews when replacing movements", async () => {
+    const review = createReview({ movementId: "movement-to-be-orphaned" });
+    await localRepository.saveReview(review);
+
+    const freshMovement = createMovement("fresh-movement-id");
+    await localRepository.replaceMovements([freshMovement], []);
+
+    await expect(localRepository.getReviews()).resolves.toEqual([]);
   });
 
   it("throws a clear error when IndexedDB is not available", () => {
