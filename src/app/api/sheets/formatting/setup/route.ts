@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sheets, auth } from "@googleapis/sheets";
 import { checkSheetsConfigured } from "@/lib/sheets/googleSheetsClient";
+import { getColumnLetter } from "@/lib/writeback/columnOffset";
 
 const google = {
   auth,
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
               values: [
                 {
                   // If cell value in the App Status column equals the rule text
-                  userEnteredValue: `=$${String.fromCharCode(65 + statusColIndex)}2="${rule.text}"`
+                  userEnteredValue: `=$${getColumnLetter(statusColIndex)}2="${rule.text}"`
                 }
               ]
             },
