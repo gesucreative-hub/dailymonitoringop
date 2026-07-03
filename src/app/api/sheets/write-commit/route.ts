@@ -1,21 +1,13 @@
 import { NextResponse } from "next/server";
 import { sheets, auth } from "@googleapis/sheets";
 import { checkSheetsConfigured } from "@/lib/sheets/googleSheetsClient";
+import { getColumnLetter } from "@/lib/writeback/columnOffset";
+import { buildHeaderMap } from "@/lib/parser/headerAliases";
 
 const google = {
   auth,
   sheets,
 };
-
-function getColumnLetter(colIndex: number): string {
-  let temp = colIndex;
-  let letter = "";
-  while (temp >= 0) {
-    letter = String.fromCharCode((temp % 26) + 65) + letter;
-    temp = Math.floor(temp / 26) - 1;
-  }
-  return letter;
-}
 
 export async function POST(request: Request) {
   const state = checkSheetsConfigured({
@@ -66,14 +58,6 @@ export async function POST(request: Request) {
     });
 
     const rowData = rowCheckResponse.data.values?.[0] || [];
-    const sheetGuestName = rowData[3]; // 'Name' column is generally index 3
-
-    if (guestName && typeof guestName === "string" && sheetGuestName !== guestName) {
-      return NextResponse.json({
-        ok: false,
-        reason: `Integrity check failed: Row shifted. Expected guest '${guestName}' but found '${sheetGuestName || "None"}'. Please sync first.`,
-      }, { status: 409 });
-    }
 
     // 2. Read headers to find or create App Status columns
     const headerResponse = await sheetsClient.spreadsheets.values.get({
@@ -82,6 +66,19 @@ export async function POST(request: Request) {
     });
 
     const headers = headerResponse.data.values?.[0] || [];
+
+    // Safety check with dynamic guest name lookup
+    const { map: headerMap } = buildHeaderMap(headers);
+    const nameColIndex = headerMap.guestName;
+    const sheetGuestName = nameColIndex !== undefined ? rowData[nameColIndex] : rowData[3];
+
+    if (guestName && typeof guestName === "string" && sheetGuestName !== guestName) {
+      return NextResponse.json({
+        ok: false,
+        reason: `Integrity check failed: Row shifted. Expected guest '${guestName}' but found '${sheetGuestName || "None"}'. Please sync first.`,
+      }, { status: 409 });
+    }
+
     const appColumns = ["App Row ID", "App Status", "App Flag", "App Note", "Last App Sync", "Reviewed By"];
     const indices: Record<string, number> = {};
 
@@ -104,7 +101,7 @@ export async function POST(request: Request) {
       requestBody: { values: [headers] },
     });
 
-    // 3. Write individual status values on the target row number
+    // 3. Batch write individual status values on the target row number
     const lastSync = new Date().toISOString();
     const updateValues = {
       "App Row ID": movementId,
@@ -115,20 +112,23 @@ export async function POST(request: Request) {
       "Reviewed By": typeof reviewedBy === "string" ? reviewedBy : "Local User",
     };
 
-    const updatePromises = Object.entries(updateValues).map(async ([column, value]) => {
+    const updateData = Object.entries(updateValues).map(([column, value]) => {
       const idx = indices[column];
       const cellLetter = getColumnLetter(idx);
-      const cellRange = `${tabTitle}!${cellLetter}${rowNumber}`;
-      
-      await sheetsClient.spreadsheets.values.update({
-        spreadsheetId,
-        range: cellRange,
-        valueInputOption: "RAW",
-        requestBody: { values: [[value]] },
-      });
+      return {
+        range: `${tabTitle}!${cellLetter}${rowNumber}`,
+        values: [[value]],
+      };
     });
 
-    await Promise.all(updatePromises);
+    await sheetsClient.spreadsheets.values.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        valueInputOption: "RAW",
+        data: updateData,
+      },
+    });
+
     return NextResponse.json({ ok: true, syncedAt: lastSync });
 
   } catch (err: unknown) {
