@@ -29,18 +29,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const auth = new google.auth.JWT(
+    const jwtClient = new google.auth.JWT(
       process.env.GOOGLE_SHEETS_CLIENT_EMAIL,
       undefined,
       process.env.GOOGLE_SHEETS_PRIVATE_KEY?.replace(/\\n/g, "\n"),
       ["https://www.googleapis.com/auth/spreadsheets.readonly"]
     );
 
-    const sheets = google.sheets({ version: "v4", auth });
+    const sheetsClient = google.sheets({ version: "v4", auth: jwtClient });
     const allData: { tabTitle: string; values: string[][] }[] = [];
 
     for (const name of sheetNames) {
-      const response = await sheets.spreadsheets.values.get({
+      const response = await sheetsClient.spreadsheets.values.get({
         spreadsheetId,
         range: `${name}!A1:Z150`,
       });
@@ -51,6 +51,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, tabs: allData });
   } catch (err) {
+    console.error("Failed to read from Google Sheets:", err);
     const errorMessage = (err && typeof err === "object" && "message" in err && typeof err.message === "string") ? err.message : "Failed to communicate with Sheets API";
     return NextResponse.json({ ok: false, reason: errorMessage }, { status: 500 });
   }
