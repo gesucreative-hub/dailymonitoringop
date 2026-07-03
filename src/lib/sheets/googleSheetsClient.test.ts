@@ -15,6 +15,10 @@ describe("checkSheetsConfigured", () => {
     });
   });
 
+  it("validates that email and key must exist", () => {
+    expect(checkSheetsConfigured({ clientEmail: "a@b.com", privateKey: "-----BEGIN..." })).toEqual({ configured: true });
+  });
+
   it("returns disabled state when clientEmail is missing", () => {
     expect(checkSheetsConfigured({ privateKey: "pem-key-secret" })).toEqual({
       configured: false,
