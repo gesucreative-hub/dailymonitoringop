@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Drawer } from "@/components/ui/Drawer";
 import { Badge } from "@/components/ui/Badge";
-import type { TourMovement } from "@/lib/domain/types";
+import type { TourMovement, ReviewStatus } from "@/lib/domain/types";
+import { localRepository } from "@/lib/data/localRepository";
 
 export function MovementDetailDrawer({
   movement,
@@ -12,11 +13,85 @@ export function MovementDetailDrawer({
   open: boolean;
   onClose: () => void;
 }) {
+  const [status, setStatus] = useState<ReviewStatus>("NEW");
+  const [note, setNote] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (movement && open) {
+      localRepository.getReviews().then((reviews) => {
+        const match = reviews.find((r) => r.movementId === movement.id);
+        if (match) {
+          setStatus(match.status);
+          setNote(match.note || "");
+        } else {
+          setStatus("NEW");
+          setNote("");
+        }
+      });
+    }
+  }, [movement, open]);
+
   if (!movement) return null;
+
+  const handleSave = async (newStatus: ReviewStatus, newNote: string) => {
+    setSaving(true);
+    try {
+      await localRepository.saveReview({
+        movementId: movement.id,
+        status: newStatus,
+        note: newNote,
+        reviewedBy: "Local User",
+        updatedAt: new Date().toISOString(),
+      });
+      setStatus(newStatus);
+      setNote(newNote);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const statuses: ReviewStatus[] = ["NEW", "CHECKED", "WATCH", "ISSUE", "DONE"];
 
   return (
     <Drawer open={open} onClose={onClose} title={`Movement ${movement.fileId || "Details"}`}>
       <div className="space-y-6 py-2">
+        {/* Status Action Buttons */}
+        <div>
+          <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-espresso/45">Review Status</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {statuses.map((s) => (
+              <button
+                key={s}
+                onClick={() => handleSave(s, note)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold ring-1 transition ${
+                  status === s
+                    ? "bg-espresso text-parchment ring-espresso"
+                    : "bg-white text-espresso/70 ring-espresso/15 hover:bg-espresso/5"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Private Notes Field */}
+        <div>
+          <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-espresso/45">Private Note</span>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => handleSave(status, note)}
+            placeholder="Add operational notes or follow-up issues..."
+            className="mt-2 w-full rounded-xl border border-espresso/10 bg-white p-3 text-sm text-espresso focus:border-espresso/40 focus:outline-none"
+            rows={3}
+          />
+          {saving && <span className="text-[10px] text-espresso/40">Saving review...</span>}
+        </div>
+
         {/* Header Summary */}
         <div className="rounded-2xl bg-espresso/[0.03] p-4 ring-1 ring-espresso/5">
           <div className="flex items-center justify-between">
