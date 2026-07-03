@@ -106,8 +106,9 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true, message: "Conditional formatting rules applied successfully" });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Error setting up formatting rules:", err);
-    return NextResponse.json({ ok: false, reason: err.message || "Failed to set up formatting rules" }, { status: 500 });
+    const error = err as Error;
+    return NextResponse.json({ ok: false, reason: error.message || "Failed to set up formatting rules" }, { status: 500 });
   }
 }
