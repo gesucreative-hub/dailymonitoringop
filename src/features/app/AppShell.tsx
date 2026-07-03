@@ -64,19 +64,23 @@ export function AppShell() {
     });
 
     const parsedRisks = detectRisks(parsedMovements);
-    await localRepository.replaceMovements(parsedMovements, parsedRisks);
-    await localRepository.saveSyncRun({
-      id: `sync-${Date.now()}`,
-      sourceSpreadsheetId: "source-1",
-      startedAt: new Date().toISOString(),
-      completedAt: new Date().toISOString(),
-      trustState: "synced",
-      processedTabs: 1,
-      failedTabs: 0,
-      rawRows: SAMPLE_RAW_ROWS.length,
-      normalizedRows: parsedMovements.length,
-      message: "Sync completed with mock data",
-    });
+    try {
+      await localRepository.replaceMovements(parsedMovements, parsedRisks);
+      await localRepository.saveSyncRun({
+        id: `sync-${Date.now()}`,
+        sourceSpreadsheetId: "source-1",
+        startedAt: new Date().toISOString(),
+        completedAt: new Date().toISOString(),
+        trustState: "synced",
+        processedTabs: 1,
+        failedTabs: 0,
+        rawRows: SAMPLE_RAW_ROWS.length,
+        normalizedRows: parsedMovements.length,
+        message: "Sync completed with mock data",
+      });
+    } catch (e) {
+      console.error("Failed to save synced data to local DB", e);
+    }
 
     setLastSyncAt(
       new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
