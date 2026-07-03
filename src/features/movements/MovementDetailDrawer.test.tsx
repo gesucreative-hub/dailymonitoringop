@@ -8,6 +8,7 @@ vi.mock("@/lib/data/localRepository", () => ({
   localRepository: {
     saveReview: vi.fn().mockResolvedValue(undefined),
     getReviews: vi.fn().mockResolvedValue([]),
+    getReviewByMovementId: vi.fn().mockResolvedValue(undefined),
   },
 }));
 

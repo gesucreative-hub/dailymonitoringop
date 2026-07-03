@@ -18,18 +18,22 @@ export function MovementDetailDrawer({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    let active = true;
     if (movement && open) {
-      localRepository.getReviews().then((reviews) => {
-        const match = reviews.find((r) => r.movementId === movement.id);
-        if (match) {
-          setStatus(match.status);
-          setNote(match.note || "");
+      localRepository.getReviewByMovementId(movement.id).then((review) => {
+        if (!active) return;
+        if (review) {
+          setStatus(review.status);
+          setNote(review.note || "");
         } else {
           setStatus("NEW");
           setNote("");
         }
       });
     }
+    return () => {
+      active = false;
+    };
   }, [movement, open]);
 
   if (!movement) return null;

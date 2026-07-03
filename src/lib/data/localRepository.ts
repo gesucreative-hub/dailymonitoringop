@@ -47,6 +47,10 @@ export const localRepository = {
     const db = getDb();
     return db.reviews.toArray();
   },
+  getReviewByMovementId(movementId: string) {
+    const db = getDb();
+    return db.reviews.get(movementId);
+  },
   saveSyncRun(syncRun: SyncRun) {
     const db = getDb();
 

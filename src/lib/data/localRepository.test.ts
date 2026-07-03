@@ -162,6 +162,14 @@ describe("localRepository", () => {
     await expect(localRepository.getAuditEvents()).resolves.toContainEqual(auditEvent);
   });
 
+  it("retrieves a review by movement ID", async () => {
+    const review = createReview({ movementId: "movement-3", note: "Direct lookup test" });
+    await localRepository.saveReview(review);
+
+    await expect(localRepository.getReviewByMovementId("movement-3")).resolves.toEqual(review);
+    await expect(localRepository.getReviewByMovementId("non-existent")).resolves.toBeUndefined();
+  });
+
   it("cleans up orphaned reviews when replacing movements", async () => {
     const review = createReview({ movementId: "movement-to-be-orphaned" });
     await localRepository.saveReview(review);
