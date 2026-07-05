@@ -11,3 +11,5 @@ coverage/
 .env*.local
 
 .superpowers/
+
+graphify-out/
